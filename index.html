@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:#0a0a0f;
+    color:#fff;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+  }
+  .card{
+    width:100%;
+    max-width:460px;
+    background:#0f0f18;
+    border-radius:24px;
+    overflow:hidden;
+    border:1px solid #2a2a3a;
+    position:relative;
+  }
+  .card-top{
+    background:linear-gradient(135deg,#1e1535 0%,#120f24 100%);
+    padding:36px 32px 24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card-top::before{
+    content:'';
+    position:absolute;
+    top:-60px;right:-60px;
+    width:180px;height:180px;
+    background:radial-gradient(circle,rgba(108,99,255,0.25) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .card-top::after{
+    content:'';
+    position:absolute;
+    bottom:-40px;left:-40px;
+    width:140px;height:140px;
+    background:radial-gradient(circle,rgba(99,220,180,0.12) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(108,99,255,0.15);
+    border:1px solid rgba(108,99,255,0.3);
+    border-radius:100px;
+    padding:4px 12px;
+    font-size:12px;
+    color:#a99fff;
+    letter-spacing:0.04em;
+    margin-bottom:16px;
+  }
+  .badge-dot{
+    width:6px;height:6px;
+    background:#6c63ff;
+    border-radius:50%;
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .card-top h1{
+    font-family:'Syne',sans-serif;
+    font-size:26px;font-weight:800;
+    color:#fff;line-height:1.2;margin-bottom:6px;
+  }
+  .card-top p{
+    font-size:13px;color:#8888a8;font-weight:300;margin-bottom:20px;
+  }
+  .stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .stat-box{
+    background:rgba(255,255,255,0.04);
+    border:1px solid #2a2a3a;
+    border-radius:12px;
+    padding:12px 14px;
+  }
+  .stat-label{font-size:11px;color:#6666a0;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;}
+  .stat-value{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;line-height:1;}
+  .stat-sub{font-size:11px;color:#5555a0;margin-top:3px;}
+  .card-body{padding:24px 32px 32px;background:#0f0f18;}
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-size:12px;font-weight:500;
+    color:#6666a0;letter-spacing:0.06em;
+    text-transform:uppercase;margin-bottom:7px;
+  }
+  .input-wrap{position:relative;}
+  .input-wrap svg{
+    position:absolute;left:14px;top:50%;
+    transform:translateY(-50%);pointer-events:none;opacity:0.45;
+  }
+  .input-wrap input{
+    width:100%;padding:12px 14px 12px 40px;
+    background:#18182a;border:1px solid #2a2a3a;
+    border-radius:12px;color:#fff;font-size:14px;
+    font-family:'DM Sans',sans-serif;outline:none;
+    transition:border-color 0.2s,background 0.2s;
+  }
+  .input-wrap input::placeholder{color:#3a3a5a;}
+  .input-wrap input:focus{border-color:#6c63ff;background:#1a1a2e;}
+  .events-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;}
+  .event-card{
+    background:#18182a;border:1px solid #2a2a3a;
+    border-radius:12px;padding:12px 10px 10px;
+    cursor:pointer;text-align:center;
+    transition:border-color 0.2s,background 0.2s;position:relative;
+  }
+  .event-card:hover{border-color:#4a4a6a;background:#1e1e30;}
+  .event-card.selected{border-color:#6c63ff;background:#1a1a2e;}
+  .event-card.selected::before{
+    content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+    border-radius:12px;box-shadow:inset 0 0 0 1px rgba(108,99,255,0.5);
+  }
+  .ev-icon{font-size:20px;margin-bottom:4px;}
+  .ev-label{font-size:12px;font-weight:500;color:#b0b0cc;white-space:nowrap;margin-bottom:6px;}
+  .event-card.selected .ev-label{color:#a99fff;}
+  .ev-date{
+    display:inline-flex;align-items:center;gap:4px;
+    background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.2);
+    border-radius:6px;padding:2px 7px;font-size:10px;color:#8888c0;
+  }
+  .event-card.selected .ev-date{
+    background:rgba(108,99,255,0.2);
+    border-color:rgba(108,99,255,0.4);color:#a99fff;
+  }
+  .divider{
+    height:1px;
+    background:linear-gradient(90deg,transparent,#2a2a3a 30%,#2a2a3a 70%,transparent);
+    margin:20px 0;
+  }
+  .btn{
+    width:100%;padding:15px;background:#6c63ff;border:none;
+    border-radius:14px;color:#fff;font-size:15px;font-weight:600;
+    font-family:'Syne',sans-serif;cursor:pointer;letter-spacing:0.02em;
+    transition:transform 0.15s,background 0.2s,box-shadow 0.2s;
+  }
+  .btn:hover{background:#7d75ff;transform:translateY(-1px);box-shadow:0 8px 24px rgba(108,99,255,0.35);}
+  .btn:active{transform:translateY(0);box-shadow:none;}
+  .btn.loading{pointer-events:none;opacity:0.7;}
+  .btn-inner{display:flex;align-items:center;justify-content:center;gap:8px;}
+  .msg{
+    margin-top:16px;text-align:center;font-size:14px;
+    font-weight:500;border-radius:10px;padding:12px;display:none;
+  }
+  .msg.success{display:block;background:rgba(123,239,164,0.1);border:1px solid rgba(123,239,164,0.25);color:#7befa4;}
+  .msg.error{display:block;background:rgba(255,99,99,0.1);border:1px solid rgba(255,99,99,0.25);color:#ff8080;}
+  .reg-strip{
+    margin-top:18px;background:#18182a;border:1px solid #2a2a3a;
+    border-radius:12px;padding:12px 14px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .reg-strip-label{font-size:12px;color:#6666a0;}
+  .reg-pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+  .reg-pill{
+    background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.25);
+    border-radius:100px;padding:3px 10px;font-size:11px;color:#a99fff;font-weight:500;
+  }
+  .reg-empty{font-size:12px;color:#3a3a6a;font-style:italic;}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-top">
+    <div class="badge"><span class="badge-dot"></span>Registrations open</div>
+    <h1>Join the Event</h1>
+    <p>Reserve your spot — select an event and fill in your details</p>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">Your Registrations</div>
+        <div class="stat-value" id="totalCount">0</div>
+        <div class="stat-sub" id="totalSub">No events yet</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Next up</div>
+        <div class="stat-value" id="nextEvent" style="font-size:13px;font-weight:500;margin-top:4px;color:#a99fff">—</div>
+        <div class="stat-sub" id="nextDate">Register to see</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <div class="field">
+      <label>Your Name</label>
+      <div class="input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8888c0" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        <input type="text" id="name" placeholder="e.g. Aryan Mehta" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Select Event</label>
+      <div class="events-grid" id="eventGrid">
+        <div class="event-card" data-value="Hackathon" data-date="Apr 18" onclick="selectEvent(this)">
+          <div class="ev-icon">💻</div>
+          <div class="ev-label">Hackathon</div>
+          <div class="ev-date">📅 Apr 18</div>
+        </div>
+        <div class="event-card" data-value="Cultural Fest" data-date="Apr 25" onclick="selectEvent(this)">
+          <div class="ev-icon">🎭</div>
+          <div class="ev-label">Cultural Fest</div>
+          <div class="ev-date">📅 Apr 25</div>
+        </div>
+        <div class="event-card" data-value="Workshop" data-date="May 3" onclick="selectEvent(this)">
+          <div class="ev-icon">🛠</div>
+          <div class="ev-label">Workshop</div>
+          <div class="ev-date">📅 May 3</div>
+        </div>
+        <div class="event-card" data-value="Seminar" data-date="May 10" onclick="selectEvent(this)">
+          <div class="ev-icon">📊</div>
+          <div class="ev-label">Seminar</div>
+          <div class="ev-date">📅 May 10</div>
+        </div>
+      </div>
+      <input type="hidden" id="hiddenEvent">
+    </div>
+
+    <div class="reg-strip">
+      <span class="reg-strip-label">Registered for</span>
+      <div class="reg-pills" id="regPills">
+        <span class="reg-empty">None yet</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="btn" id="submitBtn" onclick="handleSubmit()">
+      <div class="btn-inner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span id="btnText">Register Now</span>
+      </div>
+    </button>
+
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<script>
+  const eventDates = {
+    "Hackathon": "Apr 18",
+    "Cultural Fest": "Apr 25",
+    "Workshop": "May 3",
+    "Seminar": "May 10"
+  };
+
+  let registeredEvents = [];
+
+  function selectEvent(el) {
+    document.querySelectorAll('.event-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('hiddenEvent').value = el.dataset.value;
+  }
+
+  function updateStats() {
+    const total = registeredEvents.length;
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('totalSub').textContent =
+      total === 0 ? 'No events yet' :
+      total === 1 ? '1 event registered' :
+      total + ' events registered';
+
+    const pillsContainer = document.getElementById('regPills');
+    if (total === 0) {
+      pillsContainer.innerHTML = '<span class="reg-empty">None yet</span>';
+      document.getElementById('nextEvent').textContent = '—';
+      document.getElementById('nextDate').textContent = 'Register to see';
+    } else {
+      pillsContainer.innerHTML = registeredEvents.map(e => `<span class="reg-pill">${e}</span>`).join('');
+      const next = registeredEvents[0];
+      document.getElementById('nextEvent').textContent = next;
+      document.getElementById('nextDate').textContent = eventDates[next] || '';
+    }
+  }
+
+  async function handleSubmit() {
+    const full_name = document.getElementById('name').value.trim();
+    const event_name = document.getElementById('hiddenEvent').value;
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+
+    msg.className = 'msg';
+    msg.textContent = '';
+
+    if (!full_name) {
+      msg.className = 'msg error';
+      msg.textContent = 'Please enter your full name.';
+      return;
+    }
+    if (!event_name) {
+      msg.className = 'msg error';
+      msg.textContent = 'Please select an event.';
+      return;
+    }
+    if (registeredEvents.includes(event_name)) {
+      msg.className = 'msg error';
+      msg.textContent = `You're already registered for ${event_name}!`;
+      return;
+    }
+
+    btn.classList.add('loading');
+    btnText.textContent = 'Registering…';
+
+    try {
+      const res = await fetch("http://localhost:3000/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name, event_name })
+      });
+      const data = await res.json();
+      msg.className = 'msg success';
+      msg.textContent = data.message || 'Successfully registered!';
+      registeredEvents.push(event_name);
+      updateStats();
+      document.querySelectorAll('.event-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById('hiddenEvent').value = '';
+    } catch (e) {
+      msg.className = 'msg error';
+      msg.textContent = 'Could not connect to server. Please try again.';
+    }
+
+    btn.classList.remove('loading');
+    btnText.textContent = 'Register Now';
+  }
+
+  updateStats();
+</script>
+</body>
+</html>
